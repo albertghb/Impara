@@ -1,0 +1,54 @@
+{
+  "name": "impara-news-platform",
+  "version": "1.0.0",
+  "description": "Complete news platform with admin dashboard and backend API",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "admin"
+  ],
+  "scripts": {
+    "setup": "npm run setup:backend && npm run setup:admin",
+    "setup:backend": "cd backend && npm install && npx prisma generate && npx prisma migrate dev --name init && npm run seed",
+    "setup:admin": "cd admin && npm install",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:admin\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:admin": "cd admin && npm run dev",
+    "build": "npm run build:backend && npm run build:admin",
+    "build:backend": "cd backend && npm run build",
+    "build:admin": "cd admin && npm run build",
+    "start": "cd backend && npm start",
+    "test": "npm run test:backend && npm run test:admin",
+    "test:backend": "cd backend && npm test",
+    "test:admin": "cd admin && npm test",
+    "lint": "npm run lint:backend && npm run lint:admin",
+    "lint:backend": "cd backend && npm run lint",
+    "lint:admin": "cd admin && npm run lint",
+    "clean": "rimraf backend/dist admin/dist backend/node_modules admin/node_modules node_modules",
+    "health-check": "node check-integration.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "rimraf": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "keywords": [
+    "news",
+    "admin",
+    "dashboard",
+    "cms",
+    "api",
+    "typescript",
+    "react",
+    "express"
+  ],
+  "author": "IMPARA NEWS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/impara-news.git"
+  }
+}

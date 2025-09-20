@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  firstName String?
+  lastName  String?
+  avatar    String?
+  role      String   @default("EDITOR")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  articles Article[]
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  content     String
+  excerpt     String?
+  coverImage  String?
+  images      String?  // JSON string of image URLs
+  category    String
+  tags        String?  // JSON string of tags
+  status      String   @default("DRAFT")
+  featured    Boolean  @default(false)
+  priority    String   @default("NORMAL")
+  views       Int      @default(0)
+  likes       Int      @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  authorId    String
+
+  // Relations
+  author   User      @relation(fields: [authorId], references: [id])
+  comments Comment[]
+
+  @@map("articles")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  author    String
+  email     String
+  isApproved Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  articleId String
+
+  // Relations
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model BreakingNews {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  image     String?
+  category  String
+  priority  String   @default("IMPORTANT")
+  isActive  Boolean  @default(true)
+  views     Int      @default(0)
+  trending  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("breaking_news")
+}
+
+model Settings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  type  String @default("string")
+
+  @@map("settings")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  event     String
+  data      String   // JSON data
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@map("analytics")
+}
+
+// Enums replaced with string constants for SQLite compatibility
+// Valid values:
+// Role: "ADMIN", "EDITOR", "AUTHOR"
+// Category: "POLITICS", "ECONOMY", "HEALTH", "TECHNOLOGY", "SPORTS", "ENTERTAINMENT", "EDUCATION", "CULTURE", "INTERNATIONAL", "LOCAL"
+// ArticleStatus: "DRAFT", "PUBLISHED", "ARCHIVED"
+// Priority: "URGENT", "IMPORTANT", "NORMAL"
